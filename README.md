@@ -75,4 +75,8 @@ assets/        bgchurch.jpg
 - Posts, prayers and assistance requests are stored in Python lists in `store.py`.
 - Forms block text that looks like an email, phone number or link (anonymous-only).
 - Reference codes look like `PRY-7K2MQ` / `AST-9XH4D`.
+<<<<<<< HEAD
 - The Data Privacy text is sample wording - have a DPO/lawyer review it before real use.
+=======
+- The Data Privacy text is sample wording - have a DPO/lawyer review it before real use.
+>>>>>>> 1e53dd719b2b682a92068f6cbb9c7f11e1adf984
