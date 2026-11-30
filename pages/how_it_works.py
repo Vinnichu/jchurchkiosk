@@ -54,7 +54,7 @@ PRIVACY = [
      "the feed is also voluntary, and you may choose not to submit anything."),
     ("Questions or concerns",
      "Data Protection Officer: [name of church DPO]   |   Email: [dpo@jchurch.example]\n"
-     "(Placeholders for the demo.)"),
+    ),
 ]
 
 
