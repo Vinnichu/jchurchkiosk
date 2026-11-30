@@ -63,4 +63,4 @@ assets/        bgchurch.jpg
 - The Data Privacy text is sample wording - have a DPO/lawyer review it before real use.
 =======
 # jchurchkiosk
->>>>>>> 74f0fd01b7b795c69847945757d4ea2bc0393460
+
