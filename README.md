@@ -1,25 +1,39 @@
-<<<<<<< HEAD
 # J Church Community Kiosk (Frontend Prototype)
 
 Frontend-only hackathon prototype built with **Python + CustomTkinter**.
 No backend, no database, anonymous only. Everything lives in memory and is
 erased when the app closes.
 
-## Run it (VS Code)
+## Requirements
 
-1. Unzip and open the `j_church_kiosk` folder in VS Code (File > Open Folder).
-2. Open a terminal (Ctrl+`) and create a virtual environment:
+- Python 3.10 or newer (on Windows, tick "Add Python to PATH" when installing)
+- Git
+- Linux only: `sudo apt install python3-tk`
+
+## Run it on any PC
+
+1. Get the code:
+   ```
+   git clone https://github.com/Vinnichu/jchurchkiosk.git
+   cd jchurchkiosk
+   ```
+   (Or unzip the project and open the folder in VS Code.)
+2. Create a virtual environment and install the packages:
    ```
    python -m venv .venv
-   .venv\Scripts\activate          # Windows
-   source .venv/bin/activate       # macOS / Linux
+   .venv\Scripts\activate          # Windows (PowerShell)
+   source .venv/bin/activate        # macOS / Linux
    pip install -r requirements.txt
    ```
-3. Run `python main.py`, or press F5 ("Run J Church Kiosk").
+   If PowerShell blocks activation, run `Set-ExecutionPolicy -Scope Process Bypass` first.
+3. Start the app: `python main.py` (or press F5 in VS Code).
 
-Linux only: if you get `No module named tkinter`, run `sudo apt install python3-tk`.
+To get later updates on another PC, run `git pull` in the project folder.
 
 Keys: **F11** = fullscreen kiosk mode, **Esc** = exit fullscreen.
+
+Note: the first run needs internet for `pip install`; after that it works offline.
+All data is kept in memory and is erased when the app closes.
 
 ## Pages
 
@@ -62,6 +76,3 @@ assets/        bgchurch.jpg
 - Forms block text that looks like an email, phone number or link (anonymous-only).
 - Reference codes look like `PRY-7K2MQ` / `AST-9XH4D`.
 - The Data Privacy text is sample wording - have a DPO/lawyer review it before real use.
-=======
-# jchurchkiosk
->>>>>>> 74f0fd01b7b795c69847945757d4ea2bc0393460
