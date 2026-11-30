@@ -49,40 +49,54 @@ class AdminDashboardPage(ctk.CTkFrame):
         self.t_follow = self.tabs.add("Follow-ups")
         self.t_posts = self.tabs.add("Community posts")
         self.lists = {}
+        self.searches: dict = {}
+        builders = {self.t_prayers: (self._build_prayers, "Search by code, topic, request or contact number"),
+                    self.t_assist: (self._build_assistance, "Search by code, type, details, name or contact number"),
+                    self.t_follow: (self._build_followups, "Search by reference code, message or contact number")}
         for tab in (self.t_prayers, self.t_assist, self.t_follow, self.t_posts):
             tab.columnconfigure(0, weight=1)
-            list_row = 1 if tab is self.t_follow else 0
+            searchable = tab in builders
+            list_row = 1 if searchable else 0
             tab.rowconfigure(list_row, weight=1)
-            if tab is self.t_follow:
-                self._build_search_bar(tab)
+            if searchable:
+                self._build_search_bar(tab, *builders[tab])
             sf = ctk.CTkScrollableFrame(tab, fg_color=theme.PANEL, corner_radius=0)
             sf.grid(row=list_row, column=0, sticky="nsew")
             sf.columnconfigure(0, weight=1)
             self.lists[tab] = sf
 
-    # ---- follow-up search -----------------------------------------------
-    def _build_search_bar(self, tab) -> None:
+    # ---- search (prayers, assistance, follow-ups) -----------------------
+    def _build_search_bar(self, tab, rebuild, placeholder: str) -> None:
         bar = ctk.CTkFrame(tab, fg_color="transparent")
         bar.grid(row=0, column=0, sticky="ew", padx=6, pady=(4, 8))
         bar.columnconfigure(0, weight=1)
-        self.search_entry = ctk.CTkEntry(
-            bar, placeholder_text="Search by reference code, message or contact number",
-            font=FONTS["body"], height=42, corner_radius=8, border_color=theme.BORDER,
-            fg_color=theme.CARD, text_color=theme.TEXT)
-        self.search_entry.grid(row=0, column=0, sticky="ew", padx=(0, 8))
-        self.search_entry.bind("<Return>", lambda _e: self._build_followups())
+        entry = ctk.CTkEntry(bar, placeholder_text=placeholder, font=FONTS["body"], height=42,
+                             corner_radius=8, border_color=theme.BORDER, fg_color=theme.CARD,
+                             text_color=theme.TEXT)
+        entry.grid(row=0, column=0, sticky="ew", padx=(0, 8))
+        entry.bind("<Return>", lambda _e: rebuild())
+        self.searches[tab] = entry
+
+        def clear() -> None:
+            entry.delete(0, "end")
+            rebuild()
+
         ctk.CTkButton(bar, text="Search", width=100, height=42, font=FONTS["button"],
                       fg_color=theme.ACCENT, hover_color=theme.ACCENT_HOVER, corner_radius=21,
-                      command=self._build_followups).grid(row=0, column=1)
+                      command=rebuild).grid(row=0, column=1)
         ctk.CTkButton(bar, text="Clear", width=80, height=42, font=FONTS["button"],
                       fg_color="transparent", hover_color=theme.ACCENT_SOFT,
                       text_color=theme.ACCENT, border_width=2, border_color=theme.ACCENT,
-                      corner_radius=21, command=self._clear_search).grid(row=0, column=2,
-                                                                         padx=(8, 0))
+                      corner_radius=21, command=clear).grid(row=0, column=2, padx=(8, 0))
 
-    def _clear_search(self) -> None:
-        self.search_entry.delete(0, "end")
-        self._build_followups()
+    def _query(self, tab) -> str:
+        entry = self.searches.get(tab)
+        return entry.get().strip().lower() if entry else ""
+
+    @staticmethod
+    def _match(query: str, *fields) -> bool:
+        """True if the query is empty or appears in any field (case-insensitive)."""
+        return not query or any(query in str(f).lower() for f in fields if f)
 
     # ---------------------------------------------------------------------
     def on_show(self) -> None:
@@ -142,9 +156,15 @@ class AdminDashboardPage(ctk.CTkFrame):
     # ---- tabs -----------------------------------------------------------
     def _build_prayers(self) -> None:
         sf = self._clear(self.t_prayers)
+        q = self._query(self.t_prayers)
         if not store.PRAYERS:
             return self._empty(sf, "No prayer requests yet.")
-        for i, p in enumerate(sorted(store.PRAYERS, key=lambda r: -r["time"].timestamp())):
+        rows = [p for p in store.PRAYERS
+                if self._match(q, p["code"], p["category"], p["for"], p["text"], p["contact"],
+                               p["status"], "public" if p["public"] else "private")]
+        if not rows:
+            return self._empty(sf, f"No prayer requests match \"{q}\".")
+        for i, p in enumerate(sorted(rows, key=lambda r: -r["time"].timestamp())):
             card = self._card(sf, i)
             head = ctk.CTkFrame(card, fg_color="transparent")
             head.grid(row=0, column=0, sticky="ew", padx=14, pady=(10, 0))
@@ -167,9 +187,16 @@ class AdminDashboardPage(ctk.CTkFrame):
 
     def _build_assistance(self) -> None:
         sf = self._clear(self.t_assist)
+        q = self._query(self.t_assist)
         if not store.ASSISTANCE:
             return self._empty(sf, "No assistance requests yet.")
-        for i, a in enumerate(store.assistance_sorted()):
+        rows = [a for a in store.assistance_sorted()
+                if self._match(q, a["code"], a["kind"], a["urgency"], a["status"], a["details"],
+                               a["pickup"], (a["extra"] or {}).get("name"),
+                               (a["extra"] or {}).get("contact"))]
+        if not rows:
+            return self._empty(sf, f"No assistance requests match \"{q}\".")
+        for i, a in enumerate(rows):
             card = self._card(sf, i)
             head = ctk.CTkFrame(card, fg_color="transparent")
             head.grid(row=0, column=0, sticky="ew", padx=14, pady=(10, 0))
@@ -214,10 +241,9 @@ class AdminDashboardPage(ctk.CTkFrame):
 
     def _build_followups(self) -> None:
         sf = self._clear(self.t_follow)
-        query = self.search_entry.get().strip().lower() if hasattr(self, "search_entry") else ""
+        query = self._query(self.t_follow)
         matches = [f for f in store.FOLLOWUPS
-                   if not query or query in f["ref"].lower() or query in f["message"].lower()
-                   or query in f["contact"].lower()]
+                   if self._match(query, f["ref"], f["message"], f["contact"])]
         if not store.FOLLOWUPS:
             return self._empty(sf, "No follow-up messages yet.")
         if not matches:
