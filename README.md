@@ -78,5 +78,3 @@ assets/        bgchurch.jpg
 <<<<<<< HEAD
 - The Data Privacy text is sample wording - have a DPO/lawyer review it before real use.
 =======
-- The Data Privacy text is sample wording - have a DPO/lawyer review it before real use.
->>>>>>> 1e53dd719b2b682a92068f6cbb9c7f11e1adf984
