@@ -1,4 +1,3 @@
-<<<<<<< HEAD
 # J Church Community Kiosk (Frontend Prototype)
 
 Frontend-only hackathon prototype built with **Python + CustomTkinter**.
