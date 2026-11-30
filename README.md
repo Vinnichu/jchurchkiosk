@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 # J Church Community Kiosk (Frontend Prototype)
 
 Frontend-only hackathon prototype built with **Python + CustomTkinter**.
@@ -61,3 +62,6 @@ assets/        bgchurch.jpg
 - Forms block text that looks like an email, phone number or link (anonymous-only).
 - Reference codes look like `PRY-7K2MQ` / `AST-9XH4D`.
 - The Data Privacy text is sample wording - have a DPO/lawyer review it before real use.
+=======
+# jchurchkiosk
+>>>>>>> 74f0fd01b7b795c69847945757d4ea2bc0393460
